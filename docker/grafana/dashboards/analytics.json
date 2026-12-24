@@ -1,7 +1,7 @@
 {
   "title": "Caffeine Analytics",
   "uid": "caffeine-analytics",
-  "version": 2,
+  "version": 3,
   "schemaVersion": 39,
   "timezone": "Europe/Moscow",
   "editable": true,
@@ -79,10 +79,11 @@
           },
           "queryType": "sql",
           "format": 1,
-          "rawSql": "SELECT\n  toDate(timestamp, 'Europe/Moscow') AS Day,\n  sum(requests)    AS Requests,\n  sum(responses)   AS Responses,\n  sum(impressions) AS Impressions,\n  sum(clicks)      AS Clicks,\n  sum(money)       AS Money\nFROM\n(\n  SELECT timestamp, count AS requests, 0 AS responses, 0 AS impressions, 0 AS clicks, toDecimal64(0, 3) AS money\n  FROM analytics.requests_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n\n  UNION ALL\n\n  SELECT timestamp, 0, count, 0, 0, toDecimal64(0, 3)\n  FROM analytics.responses_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, count, 0, toDecimal64(0, 3)\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, count, toDecimal64(0, 3)\n  FROM analytics.clicks_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, 0, revenue\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n)\nGROUP BY Day\nORDER BY Day DESC",
+          "rawSql": "SELECT\n  toDate(timestamp, 'Europe/Moscow') AS Day,\n  sum(requests)    AS Requests,\n  sum(responses)   AS Responses,\n  sum(impressions) AS Impressions,\n  sum(clicks)      AS Clicks,\n  sum(money)       AS Money\nFROM\n(\n  SELECT timestamp, count AS requests, 0 AS responses, 0 AS impressions, 0 AS clicks, toDecimal64(0, 3) AS money\n  FROM analytics.requests_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, count, 0, 0, toDecimal64(0, 3)\n  FROM analytics.responses_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, count, 0, toDecimal64(0, 3)\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, count, toDecimal64(0, 3)\n  FROM analytics.clicks_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, 0, revenue\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n)\nGROUP BY Day\nORDER BY Day DESC",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Фильтры по кампании/группе/баннеру применяются к responses/impressions/clicks/money. Запросы (requests) с кампанией не связаны — для них работают только фильтры «Сайт» и «Плейсмент»."
     },
     {
       "title": "Revenue change (last 7 days)",
@@ -133,10 +134,11 @@
           },
           "queryType": "sql",
           "format": 0,
-          "rawSql": "SELECT\n  toStartOfDay(timestamp, 'Europe/Moscow') AS t,\n  sum(revenue) AS Revenue\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 7 DAY\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT\n  toStartOfDay(timestamp, 'Europe/Moscow') AS t,\n  sum(revenue) AS Revenue\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Выручка (поле revenue) с выбранными фильтрами."
     },
     {
       "title": "Requests",
@@ -182,11 +184,12 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Requests\" FROM analytics.requests_hour WHERE $__timeFilter(timestamp) GROUP BY t ORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Requests\"\nFROM analytics.requests_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Запросы. Событие request не содержит кампании/группы/баннера — фильтруются только «Сайт» и «Плейсмент»."
     },
     {
       "title": "Responses",
@@ -232,11 +235,12 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Responses\" FROM analytics.responses_hour WHERE $__timeFilter(timestamp) GROUP BY t ORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Responses\"\nFROM analytics.responses_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Ответы (баннер-победитель). Фильтруется кампанией/группой/баннером/сайтом/плейсментом."
     },
     {
       "title": "Impressions",
@@ -282,11 +286,12 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Impressions\" FROM analytics.impressions_hour WHERE $__timeFilter(timestamp) GROUP BY t ORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Impressions\"\nFROM analytics.impressions_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Показы. Фильтруется кампанией/группой/баннером/сайтом/плейсментом."
     },
     {
       "title": "Clicks",
@@ -332,11 +337,12 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Clicks\" FROM analytics.clicks_hour WHERE $__timeFilter(timestamp) GROUP BY t ORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Clicks\"\nFROM analytics.clicks_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Клики. Фильтруется кампанией/группой/баннером/сайтом/плейсментом."
     },
     {
       "title": "Conversions",
@@ -382,11 +388,12 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Conversions\" FROM analytics.conversions_hour WHERE $__timeFilter(timestamp) GROUP BY t ORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Conversions\"\nFROM analytics.conversions_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Конверсии. Фильтруется кампанией/группой/баннером/сайтом/плейсментом."
     },
     {
       "title": "Revenue (Price)",
@@ -432,11 +439,181 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(revenue) AS \"Revenue\" FROM analytics.impressions_hour WHERE $__timeFilter(timestamp) GROUP BY t ORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(revenue) AS \"Revenue\"\nFROM analytics.impressions_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Выручка (revenue). Фильтруется кампанией/группой/баннером/сайтом/плейсментом."
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "campaign",
+        "label": "Кампания",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "definition": "SELECT DISTINCT campaign_id AS __text, campaign_id AS __value\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 30 DAY AND campaign_id != ''\nORDER BY __text",
+        "query": {
+          "queryType": "sql",
+          "rawSql": "SELECT DISTINCT campaign_id AS __text, campaign_id AS __value\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 30 DAY AND campaign_id != ''\nORDER BY __text",
+          "refId": "CH"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "*",
+        "regex": "",
+        "skipUrlSync": false,
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "*"
+          ]
+        },
+        "options": []
+      },
+      {
+        "name": "group",
+        "label": "Группа",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "definition": "SELECT DISTINCT group_id AS __text, group_id AS __value\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 30 DAY AND group_id != ''\nORDER BY __text",
+        "query": {
+          "queryType": "sql",
+          "rawSql": "SELECT DISTINCT group_id AS __text, group_id AS __value\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 30 DAY AND group_id != ''\nORDER BY __text",
+          "refId": "CH"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "*",
+        "regex": "",
+        "skipUrlSync": false,
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "*"
+          ]
+        },
+        "options": []
+      },
+      {
+        "name": "banner",
+        "label": "Баннер (креатив)",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "definition": "SELECT DISTINCT banner_id AS __text, banner_id AS __value\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 30 DAY AND banner_id != ''\nORDER BY __text",
+        "query": {
+          "queryType": "sql",
+          "rawSql": "SELECT DISTINCT banner_id AS __text, banner_id AS __value\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 30 DAY AND banner_id != ''\nORDER BY __text",
+          "refId": "CH"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "*",
+        "regex": "",
+        "skipUrlSync": false,
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "*"
+          ]
+        },
+        "options": []
+      },
+      {
+        "name": "site",
+        "label": "Сайт",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "definition": "SELECT DISTINCT site AS __text, site AS __value\nFROM\n(\n  SELECT site FROM analytics.requests_hour    WHERE timestamp >= now() - INTERVAL 30 DAY\n  UNION ALL\n  SELECT site FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 30 DAY\n)\nWHERE site != ''\nORDER BY __text",
+        "query": {
+          "queryType": "sql",
+          "rawSql": "SELECT DISTINCT site AS __text, site AS __value\nFROM\n(\n  SELECT site FROM analytics.requests_hour    WHERE timestamp >= now() - INTERVAL 30 DAY\n  UNION ALL\n  SELECT site FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 30 DAY\n)\nWHERE site != ''\nORDER BY __text",
+          "refId": "CH"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "*",
+        "regex": "",
+        "skipUrlSync": false,
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "*"
+          ]
+        },
+        "options": []
+      },
+      {
+        "name": "placement",
+        "label": "Плейсмент",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "definition": "SELECT DISTINCT placement AS __text, placement AS __value\nFROM\n(\n  SELECT placement FROM analytics.requests_hour    WHERE timestamp >= now() - INTERVAL 30 DAY\n  UNION ALL\n  SELECT placement FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 30 DAY\n)\nWHERE placement != ''\nORDER BY __text",
+        "query": {
+          "queryType": "sql",
+          "rawSql": "SELECT DISTINCT placement AS __text, placement AS __value\nFROM\n(\n  SELECT placement FROM analytics.requests_hour    WHERE timestamp >= now() - INTERVAL 30 DAY\n  UNION ALL\n  SELECT placement FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 30 DAY\n)\nWHERE placement != ''\nORDER BY __text",
+          "refId": "CH"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "*",
+        "regex": "",
+        "skipUrlSync": false,
+        "hide": 0,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "*"
+          ]
+        },
+        "options": []
+      }
+    ]
+  }
 }

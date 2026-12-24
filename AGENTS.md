@@ -141,6 +141,29 @@ Analytics aggregation is run by dagu (workflow scheduler). DAG YAMLs in `analyti
   Миграция: `data/clickhouse/migrations/003-add-unit-id.sql`.
 - Часовой агрегат (`aggregate.go`) группирует по `network, unit_id`.
 
+### Поля `placement` и `site`
+
+События также несут плейсмент и сайт, на котором он размещён:
+
+- `placement` — id плейсмента строкой (`ads.Placement.IDString()`, `0` → `""`),
+  `site` — название сайта (`sites.title`).
+- request/response — заполняются в `server/internal/analytics/analytics.go` из
+  `plugins.State.Placement` (в `State.Placement ads.Placement` есть `ID` и `Site`).
+- impression/click — `state.Placement` кладётся в base64 трекер-URL
+  (`server/plugins/outputs/{web,inapp}/formats/native.go` → `ads.TrackerInfo`),
+  а `inputs.tracker` пишет его в событие.
+- Сайт подтягивается join'ом в `server/internal/repos/placements/repo.go`
+  (`select placements.*, sites.title as site`) и кэшируется вместе с плейсментами.
+- ClickHouse: колонки `placement`/`site` добавлены **в конец** raw и `*_hour`
+  таблиц (важен порядок: `*_parsed_mv` вставляет результат выборки в raw-таблицу
+  по позициям), `*_parsed_mv` извлекают их через `JSONExtractString`. Миграция
+  прода: `data/clickhouse/migrations/004-add-placement-site.sql`.
+- Часовой агрегат (`analytics/internal/handlers/aggregate.go`) группирует по
+  `placement, site`.
+- Grafana-борда «Caffeine Analytics» фильтруется по `campaign_id`, `group_id`,
+  `banner_id`, `site`, `placement` (`docker/grafana/dashboards/analytics.json`,
+  переменные дашборда). У события `request` нет кампании/группы/баннера, поэтому
+  панель Requests фильтруется только по сайту и плейсменту.
 
 dagu deployment notes (`analytics/Dockerfile`):
 

@@ -29,7 +29,7 @@ func (b *Repo) All(ctx context.Context) ([]ads.Placement, error) {
 	// Плейсменты выключенных сайтов не отдаём: запрос по такому плейсменту
 	// завершится 200 OK с пустым ответом (SDK вызовет noad).
 	err := b.db.Model(ads.Placement{}).
-		Select("placements.*").
+		Select("placements.*, sites.title as site").
 		Joins("join sites on sites.id = placements.site_id").
 		Where("placements.deleted_at is null and placements.active = true").
 		Where("sites.deleted_at is null and sites.active = true").

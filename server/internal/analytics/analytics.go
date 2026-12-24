@@ -70,6 +70,8 @@ func (r *Analytics) LogRequest(ctx context.Context, state *plugins.State) error 
 			RequestID: state.RequestID,
 			Timestamp: time.Now().UTC().Unix(),
 			Action:    ads.ActionRequest,
+			Placement: state.Placement.IDString(),
+			Site:      state.Placement.Site,
 			GAID:      "",
 			OAID:      "",
 			// Country:   rc.Request.Country(),
@@ -97,6 +99,8 @@ func (r *Analytics) LogResponse(ctx context.Context, w *ads.Banner, state *plugi
 			AdvertiserID: w.AdvertiserID,
 			Network:      w.Network,
 			UnitID:       w.UnitID(),
+			Placement:    state.Placement.IDString(),
+			Site:         state.Placement.Site,
 
 			GAID: "",
 			OAID: "",

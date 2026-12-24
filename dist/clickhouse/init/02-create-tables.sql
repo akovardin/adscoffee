@@ -36,7 +36,9 @@ CREATE TABLE IF NOT EXISTS analytics.requests
     region String,
     revenue Decimal64(3),
     network String,
-    unit_id String
+    unit_id String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp, id)
@@ -64,7 +66,9 @@ SELECT
     if(empty(JSONExtractString(raw_data, 'revenue')), 0, 
        toDecimal64OrNull(JSONExtractString(raw_data, 'revenue'), 3)) as revenue,
     JSONExtractString(raw_data, 'network') as network,
-    JSONExtractString(raw_data, 'unit_id') as unit_id
+    JSONExtractString(raw_data, 'unit_id') as unit_id,
+    JSONExtractString(raw_data, 'placement') as placement,
+    JSONExtractString(raw_data, 'site') as site
 FROM analytics.kafka_requests_raw;
 
 ------ impressions
@@ -106,7 +110,9 @@ CREATE TABLE IF NOT EXISTS analytics.impressions
     region String,
     revenue Decimal64(3),
     network String,
-    unit_id String
+    unit_id String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp, id)
@@ -134,7 +140,9 @@ SELECT
     if(empty(JSONExtractString(raw_data, 'revenue')), 0, 
        toDecimal64OrNull(JSONExtractString(raw_data, 'revenue'), 3)) as revenue,
     JSONExtractString(raw_data, 'network') as network,
-    JSONExtractString(raw_data, 'unit_id') as unit_id
+    JSONExtractString(raw_data, 'unit_id') as unit_id,
+    JSONExtractString(raw_data, 'placement') as placement,
+    JSONExtractString(raw_data, 'site') as site
 FROM analytics.kafka_impressions_raw;
 
 ------ clicks
@@ -176,7 +184,9 @@ CREATE TABLE IF NOT EXISTS analytics.clicks
     region String,
     revenue Decimal64(3),
     network String,
-    unit_id String
+    unit_id String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp, id)
@@ -204,7 +214,9 @@ SELECT
     if(empty(JSONExtractString(raw_data, 'revenue')), 0, 
        toDecimal64OrNull(JSONExtractString(raw_data, 'revenue'), 3)) as revenue,
     JSONExtractString(raw_data, 'network') as network,
-    JSONExtractString(raw_data, 'unit_id') as unit_id
+    JSONExtractString(raw_data, 'unit_id') as unit_id,
+    JSONExtractString(raw_data, 'placement') as placement,
+    JSONExtractString(raw_data, 'site') as site
 FROM analytics.kafka_clicks_raw;
 
 ------ responses
@@ -246,7 +258,9 @@ CREATE TABLE IF NOT EXISTS analytics.responses
     region String,
     revenue Decimal64(3),
     network String,
-    unit_id String
+    unit_id String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp, id)
@@ -273,7 +287,9 @@ SELECT
     if(empty(JSONExtractString(raw_data, 'revenue')), 0, 
        toDecimal64OrNull(JSONExtractString(raw_data, 'revenue'), 3)) as revenue,
     JSONExtractString(raw_data, 'network') as network,
-    JSONExtractString(raw_data, 'unit_id') as unit_id
+    JSONExtractString(raw_data, 'unit_id') as unit_id,
+    JSONExtractString(raw_data, 'placement') as placement,
+    JSONExtractString(raw_data, 'site') as site
 FROM analytics.kafka_responses_raw;
 
 ------ conversions
@@ -315,7 +331,9 @@ CREATE TABLE IF NOT EXISTS analytics.conversions
     region String,
     revenue Decimal64(3),
     network String,
-    unit_id String
+    unit_id String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp, id)
@@ -343,7 +361,9 @@ SELECT
     if(empty(JSONExtractString(raw_data, 'revenue')), 0, 
        toDecimal64OrNull(JSONExtractString(raw_data, 'revenue'), 3)) as revenue,
     JSONExtractString(raw_data, 'network') as network,
-    JSONExtractString(raw_data, 'unit_id') as unit_id
+    JSONExtractString(raw_data, 'unit_id') as unit_id,
+    JSONExtractString(raw_data, 'placement') as placement,
+    JSONExtractString(raw_data, 'site') as site
 FROM analytics.kafka_conversions_raw;
 
 
@@ -386,7 +406,9 @@ CREATE TABLE IF NOT EXISTS analytics.wins
     region String,
     revenue Decimal64(3),
     network String,
-    unit_id String
+    unit_id String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp, id)
@@ -414,5 +436,7 @@ SELECT
     if(empty(JSONExtractString(raw_data, 'revenue')), 0, 
        toDecimal64OrNull(JSONExtractString(raw_data, 'revenue'), 3)) as revenue,
     JSONExtractString(raw_data, 'network') as network,
-    JSONExtractString(raw_data, 'unit_id') as unit_id
+    JSONExtractString(raw_data, 'unit_id') as unit_id,
+    JSONExtractString(raw_data, 'placement') as placement,
+    JSONExtractString(raw_data, 'site') as site
 FROM analytics.kafka_wins_raw;

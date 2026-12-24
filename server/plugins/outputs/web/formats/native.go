@@ -137,6 +137,8 @@ func (f *Native) tracker(w *ads.Banner, state *plugins.State, action string) (st
 		AdvertiserID: w.AdvertiserID,
 		Network:      w.Network,
 		UnitID:       w.UnitID(),
+		Placement:    state.Placement.IDString(),
+		Site:         state.Placement.Site,
 		ClickID:      state.ClickID,
 		RequestID:    state.RequestID,
 	}

@@ -20,6 +20,8 @@ type TrackerInfo struct {
 	Revenue      float64 `json:"revenue"`
 	Network      string  `json:"network"`
 	UnitID       uint    `json:"unit_id"`
+	Placement    string  `json:"placement"`
+	Site         string  `json:"site"`
 	Size         string  `json:"size"`
 	Make         string  `json:"make"`
 }

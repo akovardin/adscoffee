@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS analytics.requests_hour
     count Integer,
     network String,
     unit_id String,
-    bundle String
+    bundle String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp);
@@ -33,7 +35,9 @@ CREATE TABLE IF NOT EXISTS analytics.impressions_hour
     count Integer,
     network String,
     unit_id String,
-    bundle String
+    bundle String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp);
@@ -53,7 +57,9 @@ CREATE TABLE IF NOT EXISTS analytics.responses_hour
     count Integer,
     network String,
     unit_id String,
-    bundle String
+    bundle String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp);
@@ -73,7 +79,9 @@ CREATE TABLE IF NOT EXISTS analytics.clicks_hour
     count Integer,
     network String,
     unit_id String,
-    bundle String
+    bundle String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp);
@@ -93,7 +101,9 @@ CREATE TABLE IF NOT EXISTS analytics.conversions_hour
     count Integer,
     network String,
     unit_id String,
-    bundle String
+    bundle String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp);
@@ -113,7 +123,9 @@ CREATE TABLE IF NOT EXISTS analytics.wins_hour
     count Integer,
     network String,
     unit_id String,
-    bundle String
+    bundle String,
+    placement String,
+    site String
 )
 ENGINE = MergeTree()
 ORDER BY (timestamp);

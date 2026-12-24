@@ -46,7 +46,9 @@ func (a *Aggregate) Run(ctx context.Context, cmd *cli.Command) error {
 		count(*) as count,
 		network,
 		unit_id,
-		bundle
+		bundle,
+		placement,
+		site
 	FROM analytics.` + table + `
 	WHERE timestamp >= ? AND timestamp < ?
 	GROUP BY 
@@ -61,7 +63,9 @@ func (a *Aggregate) Run(ctx context.Context, cmd *cli.Command) error {
 		region,
 		network,
 		unit_id,
-		bundle
+		bundle,
+		placement,
+		site
 	`
 
 	log.Printf("query: %s", query)
