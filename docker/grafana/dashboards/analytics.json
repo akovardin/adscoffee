@@ -1,7 +1,7 @@
 {
   "title": "Caffeine Analytics",
   "uid": "caffeine-analytics",
-  "version": 3,
+  "version": 4,
   "schemaVersion": 39,
   "timezone": "Europe/Moscow",
   "editable": true,
@@ -79,7 +79,7 @@
           },
           "queryType": "sql",
           "format": 1,
-          "rawSql": "SELECT\n  toDate(timestamp, 'Europe/Moscow') AS Day,\n  sum(requests)    AS Requests,\n  sum(responses)   AS Responses,\n  sum(impressions) AS Impressions,\n  sum(clicks)      AS Clicks,\n  sum(money)       AS Money\nFROM\n(\n  SELECT timestamp, count AS requests, 0 AS responses, 0 AS impressions, 0 AS clicks, toDecimal64(0, 3) AS money\n  FROM analytics.requests_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, count, 0, 0, toDecimal64(0, 3)\n  FROM analytics.responses_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, count, 0, toDecimal64(0, 3)\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, count, toDecimal64(0, 3)\n  FROM analytics.clicks_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, 0, revenue\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\n)\nGROUP BY Day\nORDER BY Day DESC",
+          "rawSql": "SELECT\n  toDate(timestamp, 'Europe/Moscow') AS Day,\n  sum(requests)    AS Requests,\n  sum(responses)   AS Responses,\n  sum(impressions) AS Impressions,\n  sum(clicks)      AS Clicks,\n  sum(money)       AS Money\nFROM\n(\n  SELECT timestamp, count AS requests, 0 AS responses, 0 AS impressions, 0 AS clicks, toDecimal64(0, 3) AS money\n  FROM analytics.requests_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\n\n  UNION ALL\n\n  SELECT timestamp, 0, count, 0, 0, toDecimal64(0, 3)\n  FROM analytics.responses_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, count, 0, toDecimal64(0, 3)\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, count, toDecimal64(0, 3)\n  FROM analytics.clicks_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\n\n  UNION ALL\n\n  SELECT timestamp, 0, 0, 0, 0, revenue\n  FROM analytics.impressions_hour WHERE timestamp >= now() - INTERVAL 7 DAY\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\n)\nGROUP BY Day\nORDER BY Day DESC",
           "refId": "A"
         }
       ],
@@ -134,7 +134,7 @@
           },
           "queryType": "sql",
           "format": 0,
-          "rawSql": "SELECT\n  toStartOfDay(timestamp, 'Europe/Moscow') AS t,\n  sum(revenue) AS Revenue\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 7 DAY\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT\n  toStartOfDay(timestamp, 'Europe/Moscow') AS t,\n  sum(revenue) AS Revenue\nFROM analytics.impressions_hour\nWHERE timestamp >= now() - INTERVAL 7 DAY\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\nGROUP BY t\nORDER BY t",
           "refId": "A"
         }
       ],
@@ -184,7 +184,7 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Requests\"\nFROM analytics.requests_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Requests\"\nFROM analytics.requests_hour\nWHERE $__timeFilter(timestamp)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
@@ -235,7 +235,7 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Responses\"\nFROM analytics.responses_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Responses\"\nFROM analytics.responses_hour\nWHERE $__timeFilter(timestamp)\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
@@ -286,7 +286,7 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Impressions\"\nFROM analytics.impressions_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Impressions\"\nFROM analytics.impressions_hour\nWHERE $__timeFilter(timestamp)\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
@@ -337,7 +337,7 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Clicks\"\nFROM analytics.clicks_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Clicks\"\nFROM analytics.clicks_hour\nWHERE $__timeFilter(timestamp)\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
@@ -388,7 +388,7 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Conversions\"\nFROM analytics.conversions_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(count) AS \"Conversions\"\nFROM analytics.conversions_hour\nWHERE $__timeFilter(timestamp)\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
@@ -439,7 +439,7 @@
             "uid": "clickhouse"
           },
           "queryType": "sql",
-          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(revenue) AS \"Revenue\"\nFROM analytics.impressions_hour\nWHERE $__timeFilter(timestamp)\n  AND ('${campaign:raw}' IN ('', '*') OR campaign_id IN (${campaign:sqlstring}))\n  AND ('${group:raw}' IN ('', '*') OR group_id IN (${group:sqlstring}))\n  AND ('${banner:raw}' IN ('', '*') OR banner_id IN (${banner:sqlstring}))\n  AND ('${site:raw}' IN ('', '*') OR site IN (${site:sqlstring}))\n  AND ('${placement:raw}' IN ('', '*') OR placement IN (${placement:sqlstring}))\nGROUP BY t\nORDER BY t",
+          "rawSql": "SELECT $__timeInterval(timestamp) AS t, sum(revenue) AS \"Revenue\"\nFROM analytics.impressions_hour\nWHERE $__timeFilter(timestamp)\n  AND $__conditionalAll(campaign_id IN (${campaign:singlequote}), $campaign)\n  AND $__conditionalAll(group_id IN (${group:singlequote}), $group)\n  AND $__conditionalAll(banner_id IN (${banner:singlequote}), $banner)\n  AND $__conditionalAll(site IN (${site:singlequote}), $site)\n  AND $__conditionalAll(placement IN (${placement:singlequote}), $placement)\nGROUP BY t\nORDER BY t",
           "format": 0,
           "refId": "A"
         }
@@ -467,7 +467,6 @@
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": "*",
         "regex": "",
         "skipUrlSync": false,
         "hide": 0,
@@ -477,7 +476,7 @@
             "All"
           ],
           "value": [
-            "*"
+            "$__all"
           ]
         },
         "options": []
@@ -500,7 +499,6 @@
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": "*",
         "regex": "",
         "skipUrlSync": false,
         "hide": 0,
@@ -510,7 +508,7 @@
             "All"
           ],
           "value": [
-            "*"
+            "$__all"
           ]
         },
         "options": []
@@ -533,7 +531,6 @@
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": "*",
         "regex": "",
         "skipUrlSync": false,
         "hide": 0,
@@ -543,7 +540,7 @@
             "All"
           ],
           "value": [
-            "*"
+            "$__all"
           ]
         },
         "options": []
@@ -566,7 +563,6 @@
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": "*",
         "regex": "",
         "skipUrlSync": false,
         "hide": 0,
@@ -576,7 +572,7 @@
             "All"
           ],
           "value": [
-            "*"
+            "$__all"
           ]
         },
         "options": []
@@ -599,7 +595,6 @@
         "sort": 1,
         "multi": true,
         "includeAll": true,
-        "allValue": "*",
         "regex": "",
         "skipUrlSync": false,
         "hide": 0,
@@ -609,7 +604,7 @@
             "All"
           ],
           "value": [
-            "*"
+            "$__all"
           ]
         },
         "options": []
