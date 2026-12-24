@@ -304,8 +304,8 @@ var Messages_ru_RU_ModelsI18nModuleKey = &Messages_ModelsI18nModuleKey{
 	PlacementsTitle:  "Заголовок",
 	PlacementsSite:   "Сайт",
 
-	Site:         "Сайт",
-	Sites:        "Сайты",
+	Site:         "Площадка",
+	Sites:        "Площадка",
 	SitesId:      "ID",
 	SitesTitle:   "Заголовок",
 	SitesActive:  "Активен",

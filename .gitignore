@@ -21,3 +21,4 @@ deploy/*
 services-compose.prod.yaml
 NOTES.md
 responses/*
+rustore.md
